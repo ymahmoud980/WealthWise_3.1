@@ -5,7 +5,7 @@ import { getFirestore } from "firebase/firestore";
 
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD-5TjS9Z_zNcxJz_3jE4A1c8f1gBvW_iE",
+  apiKey: "AIzaSyC2k_u3Z1g5QjFjV0e4g3k3d8n7b6s5s2a",
   authDomain: "wealthwise-v3.firebaseapp.com",
   projectId: "wealthwise-v3",
   storageBucket: "wealthwise-v3.appspot.com",
