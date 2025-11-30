@@ -20,5 +20,3 @@ export const useSidebar = create<SidebarStore>((set) => ({
   collapsible: "icon",
   setCollapsible: (collapsible) => set({ collapsible }),
 }))
-
-    

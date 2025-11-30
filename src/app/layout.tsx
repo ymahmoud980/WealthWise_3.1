@@ -1,19 +1,21 @@
 
 "use client";
 import "./globals.css";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import { Providers } from "./providers";
-import { useAuth, AuthProvider } from "@/contexts/AuthContext";
+import { Inter } from "next/font/google";
+import { AuthProvider } from "@/contexts/AuthContext";
 import { FinancialDataProvider } from "@/contexts/FinancialDataContext";
 import SignInPage from "./signin/page";
 import { Loader2 } from "lucide-react";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { FirebaseProvider } from "@/firebase";
+import { AppSidebar } from "@/components/AppSidebar";
+import { AppHeader } from "@/components/AppHeader";
+import { Toaster } from "@/components/ui/toaster";
+import { useAuth } from "@/contexts/AuthContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
-function AppLayout({ children }: { children: React.ReactNode }) {
+function AppContent({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -28,7 +30,17 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     return <SignInPage />;
   }
 
-  return <Providers>{children}</Providers>;
+  return (
+      <div className="flex h-screen overflow-hidden">
+          <AppSidebar />
+          <main className="flex-1 md:pl-64 flex flex-col overflow-y-auto h-full relative">
+              <AppHeader />
+              <div className="p-4 md:p-6 lg:p-8">
+                 {children}
+              </div>
+          </main>
+      </div>
+  );
 }
 
 export default function RootLayout({
@@ -38,12 +50,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.variable} ${mono.variable} font-sans antialiased h-screen overflow-hidden bg-[#020817]`}>
+      <body className={`${inter.variable} font-sans antialiased h-screen overflow-hidden bg-[#020817]`}>
         <FirebaseClientProvider>
             <FirebaseProvider>
               <AuthProvider>
                 <FinancialDataProvider>
-                  <AppLayout>{children}</AppLayout>
+                  <AppContent>{children}</AppContent>
+                  <Toaster />
                 </FinancialDataProvider>
               </AuthProvider>
             </FirebaseProvider>
