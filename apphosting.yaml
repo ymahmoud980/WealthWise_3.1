@@ -1,12 +1,13 @@
 # Settings to manage and configure a Firebase App Hosting backend.
 # https://firebase.google.com/docs/app-hosting/configure
-
+runConfig:
+  # Increase this value if you'd like to automatically spin up
+  # more instances in response to increased traffic.
+  maxInstances: 1
 # A list of secrets required by the backend to run.
 # Secrets are managed by Firebase Secret Manager.
 # https://firebase.google.com/docs/app-hosting/configure#manage-secrets
 secrets:
   - GEMINI_API_KEY
-runConfig:
-  # Increase this value if you'd like to automatically spin up
-  # more instances in response to increased traffic.
-  maxInstances: 1
+# vpcConnector:
+#   name: projects/YOUR_PROJECT/locations/YOUR_REGION/connectors/YOUR_CONNECTOR
