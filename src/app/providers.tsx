@@ -13,7 +13,6 @@ export function Providers({
   }>) {
     return (
       <SidebarProvider>
-        <div className="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0f172a] to-black"></div>
         <div className="flex h-screen overflow-hidden">
             <div className="hidden md:flex w-64 flex-col fixed inset-y-0 z-50">
                 <AppSidebar />
@@ -29,3 +28,5 @@ export function Providers({
       </SidebarProvider>
     );
 }
+
+    

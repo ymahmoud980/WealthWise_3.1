@@ -5,7 +5,7 @@ import { Auth, getAuth, GoogleAuthProvider } from "firebase/auth";
 import { Firestore, getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
-export const firebaseConfig = {
+const firebaseConfig = {
   apiKey: "AIzaSyD235oKmaCDNC9sv1BetoBCn-5CyaNmmxk",
   authDomain: "web-archive-harvester.firebaseapp.com",
   projectId: "web-archive-harvester",

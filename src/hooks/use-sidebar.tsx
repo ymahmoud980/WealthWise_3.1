@@ -1,3 +1,4 @@
+
 "use client"
 
 import { create } from "zustand"
@@ -19,3 +20,5 @@ export const useSidebar = create<SidebarStore>((set) => ({
   collapsible: "icon",
   setCollapsible: (collapsible) => set({ collapsible }),
 }))
+
+    

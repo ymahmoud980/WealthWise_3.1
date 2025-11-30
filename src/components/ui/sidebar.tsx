@@ -150,7 +150,7 @@ const SidebarHeader = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "border-b border-sidebar-border p-2 group-data-[collapsed=true]:hidden",
+      "border-b border-border p-2 group-data-[collapsed=true]:hidden",
       className
     )}
     {...props}
@@ -200,7 +200,7 @@ const SidebarMenuItem = React.forwardRef<
       className={cn(
         "relative",
         variant === "inset" &&
-          "before:absolute before:left-[calc(50%-18px)] before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-sidebar-primary before:opacity-0 before:transition-opacity before:duration-300 before:ease-in-out",
+          "before:absolute before:left-[calc(50%-18px)] before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-primary before:opacity-0 before:transition-opacity before:duration-300 before:ease-in-out",
         "data-[active=true]:before:opacity-100",
         className
       )}
@@ -260,8 +260,8 @@ const SidebarMenuButton = React.forwardRef<
           "group-data-[collapsible=icon]:group-data-[collapsed=true]:h-10 group-data-[collapsible=icon]:group-data-[collapsed=true]:w-10 group-data-[collapsible=icon]:group-data-[collapsed=true]:p-0",
           "group-data-[collapsible=link]:group-data-[collapsed=true]:h-auto group-data-[collapsible=link]:group-data-[collapsed=true]:w-auto group-data-[collapsible=link]:group-data-[collapsed=true]:p-0 group-data-[collapsible=link]:group-data-[collapsed=true]:text-sm group-data-[collapsible=link]:group-data-[collapsed=true]:font-normal group-data-[collapsible=link]:group-data-[collapsed=true]:leading-none group-data-[collapsible=link]:group-data-[collapsed=true]:no-underline group-data-[collapsible=link]:group-data-[collapsed=true]:[--badge-size:0px]",
           "group-data-[collapsible=link]:group-data-[collapsed=true]:[--icon-margin:0px]",
-          "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
-          "group-data-[variant=inset]:data-[active=true]:bg-transparent group-data-[variant=inset]:data-[active=true]:font-semibold group-data-[variant=inset]:data-[active=true]:text-sidebar-primary",
+          "data-[active=true]:bg-accent data-[active=true]:text-accent-foreground",
+          "group-data-[variant=inset]:data-[active=true]:bg-transparent group-data-[variant=inset]:data-[active=true]:font-semibold group-data-[variant=inset]:data-[active=true]:text-primary",
           className
         )}
         {...props}
@@ -292,7 +292,7 @@ const SidebarFooter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "border-t border-sidebar-border p-2 group-data-[collapsed=true]:hidden",
+      "border-t border-border p-2 group-data-[collapsed=true]:hidden",
       className
     )}
     {...props}
@@ -306,7 +306,7 @@ const SidebarSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <hr
     ref={ref}
-    className={cn("border-sidebar-border", className)}
+    className={cn("border-border", className)}
     {...props}
   />
 ))
@@ -408,3 +408,5 @@ export {
   SidebarInset,
   SidebarProvider,
 }
+
+    
