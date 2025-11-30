@@ -7,7 +7,7 @@ import { calculateMetrics } from "@/lib/calculations";
 import { fetchLiveRates, initialRates, MarketRates } from "@/lib/marketPrices";
 import { Loader2 } from "lucide-react";
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, Auth } from "firebase/auth";
+import { getAuth, Auth, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, Firestore, doc, setDoc, onSnapshot } from "firebase/firestore"; 
 import { firebaseConfig } from "@/lib/firebase";
 
