@@ -28,5 +28,3 @@ export function Providers({
       </SidebarProvider>
     );
 }
-
-    
