@@ -46,12 +46,12 @@ export function AppHeader() {
   const pathname = usePathname();
   const { currency, setCurrency } = useCurrency();
   const { data, setData, metrics } = useFinancialData();
-  const { user, userData, signOut, loading } = useAuth();
+  const { user, userData, logout } = useAuth();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const title = pageTitles[pathname] || "Wealth Navigator";
-  const showHeaderContent = user && !loading && pathname !== '/signin' && pathname !== '/signup';
+  const showHeaderContent = user;
 
   const handleExport = () => {
     const jsonData = JSON.stringify(data, null, 2);
@@ -208,7 +208,7 @@ export function AppHeader() {
                  </div>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={signOut}>
+              <DropdownMenuItem onClick={logout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Log out</span>
               </DropdownMenuItem>
