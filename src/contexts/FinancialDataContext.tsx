@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
@@ -5,9 +6,10 @@ import type { FinancialData } from "@/lib/types";
 import { calculateMetrics } from "@/lib/calculations";
 import { fetchLiveRates, initialRates, MarketRates } from "@/lib/marketPrices";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
-import { db } from "@/lib/firebase"; 
-import { doc, setDoc, onSnapshot } from "firebase/firestore"; 
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth, Auth } from "firebase/auth";
+import { getFirestore, Firestore, doc, setDoc, onSnapshot } from "firebase/firestore"; 
+import { firebaseConfig } from "@/lib/firebase";
 
 const SAFE_DEFAULT_DATA: FinancialData = {
   assets: {
@@ -15,7 +17,8 @@ const SAFE_DEFAULT_DATA: FinancialData = {
     salary: { amount: 0, currency: 'USD' }
   },
   liabilities: { loans: [], installments: [] },
-  monthlyExpenses: { household: [] }
+  monthlyExpenses: { household: [] },
+  history: [],
 };
 
 interface FinancialDataContextType {
@@ -26,56 +29,78 @@ interface FinancialDataContextType {
   currency: string;
   setCurrency: (currency: string) => void;
   rates: MarketRates;
+  auth: Auth | null;
+  db: Firestore | null;
 }
 
 const FinancialDataContext = createContext<FinancialDataContextType | undefined>(undefined);
 
 export function FinancialDataProvider({ children }: { children: React.ReactNode }) {
-  const { user, loading: authLoading } = useAuth();
+  const [auth, setAuth] = useState<Auth | null>(null);
+  const [db, setDb] = useState<Firestore | null>(null);
+  const [user, setUser] = useState<any>(null); // Local user state
   
   const [data, setData] = useState<FinancialData>(SAFE_DEFAULT_DATA);
   const [currency, setCurrency] = useState("USD");
   const [rates, setRates] = useState<MarketRates>(initialRates);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
+  // Initialize Firebase and Auth listener
+  useEffect(() => {
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const authInstance = getAuth(app);
+    const dbInstance = getFirestore(app);
+    setAuth(authInstance);
+    setDb(dbInstance);
+
+    const unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
+      setUser(firebaseUser); // Update local user state
+      if (!firebaseUser) {
+        // Not logged in, so we are "loaded" with empty data
+        setData(SAFE_DEFAULT_DATA);
+        setIsDataLoaded(true);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   // 1. REAL-TIME CLOUD SYNC
   useEffect(() => {
-    if (!authLoading && user) {
-        // Connect to YOUR specific document in the Cloud
+    if (user && db) {
+        setIsDataLoaded(false); // Start loading when user is found
         const userDocRef = doc(db, "users", user.uid);
         
-        // Listen for changes from the cloud
         const unsubscribe = onSnapshot(userDocRef, (docSnap) => {
             if (docSnap.exists()) {
-                // If data exists, load it
-                const cloudData = docSnap.data() as FinancialData;
+                const cloudData = docSnap.data();
                 setData({ ...SAFE_DEFAULT_DATA, ...cloudData });
             } 
             setIsDataLoaded(true);
+        }, (error) => {
+            console.error("Firestore onSnapshot error:", error);
+            setIsDataLoaded(true); // Stop loading even if there's an error
         });
 
         return () => unsubscribe();
-    } else if (!authLoading && !user) {
-        setIsDataLoaded(true);
+    } else {
+       setIsDataLoaded(true);
     }
-  }, [user, authLoading]);
+  }, [user, db]);
 
-  // 2. CLOUD SAVE (With 1s debounce to save money/writes)
+  // 2. CLOUD SAVE (With 1s debounce)
   useEffect(() => {
-    if (isDataLoaded && user) {
-      const saveData = async () => {
+    if (isDataLoaded && user && db) {
+      const timer = setTimeout(async () => {
         try {
-           // Save current data to Cloud
            await setDoc(doc(db, "users", user.uid), data, { merge: true });
         } catch (e) {
            console.error("Error saving to cloud", e);
         }
-      };
-      
-      const timer = setTimeout(saveData, 1000);
+      }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [data, isDataLoaded, user]);
+  }, [data, isDataLoaded, user, db]);
 
   // 3. Load Rates
   useEffect(() => {
@@ -94,16 +119,11 @@ export function FinancialDataProvider({ children }: { children: React.ReactNode 
   const metrics = useMemo(() => {
     return calculateMetrics(data, currency, rates);
   }, [data, currency, rates]);
-
-  // Loading Screen
-  if (authLoading) return <div className="flex h-screen w-full items-center justify-center bg-[#020817] text-white"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
-  if (!user) return <>{children}</>;
-  if (!isDataLoaded) return <div className="flex h-screen w-full items-center justify-center bg-[#020817] text-white"><Loader2 className="h-10 w-10 animate-spin text-emerald-500" /><p className="text-sm text-muted-foreground ml-2">Syncing with Cloud...</p></div>;
+  
+  const value = { data, setData, metrics, loading: !isDataLoaded, currency, setCurrency, rates, auth, db };
 
   return (
-    <FinancialDataContext.Provider 
-      value={{ data, setData, metrics, loading: !isDataLoaded, currency, setCurrency, rates }}
-    >
+    <FinancialDataContext.Provider value={value}>
       {children}
     </FinancialDataContext.Provider>
   );

@@ -1,18 +1,34 @@
+
+"use client";
 import "./globals.css";
-import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { FinancialDataProvider } from "@/contexts/FinancialDataContext";
-import { Toaster } from "@/components/ui/toaster";
-import { Sidebar } from "@/components/ui/sidebar"; 
 import { Providers } from "./providers";
+import { useAuth } from "@/contexts/AuthContext";
+import { FinancialDataProvider } from "@/contexts/FinancialDataContext";
+import SignInPage from "./signin/page";
+import { Loader2 } from "lucide-react";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
-export const metadata: Metadata = {
-  title: "Wealth Navigator",
-  description: "Personal Wealth Management",
-};
+function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-[#020817] text-white">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <SignInPage />;
+  }
+
+  return <Providers>{children}</Providers>;
+}
 
 export default function RootLayout({
   children,
@@ -22,9 +38,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} ${mono.variable} font-sans antialiased h-screen overflow-hidden bg-[#020817]`}>
-        <Providers>
-          {children}
-        </Providers>
+        <FinancialDataProvider>
+          <AuthProvider>
+            <AppLayout>{children}</AppLayout>
+          </AuthProvider>
+        </FinancialDataProvider>
       </body>
     </html>
   );
