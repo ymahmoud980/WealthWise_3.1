@@ -47,7 +47,7 @@ export function AppSidebar() {
   }
 
   return (
-    <Sidebar variant="inset" collapsible="icon">
+    <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
             <div className="bg-primary p-2 rounded-lg">
