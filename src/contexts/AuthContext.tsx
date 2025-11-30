@@ -2,14 +2,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { 
-  signInWithPopup, 
-  signOut, 
-  onAuthStateChanged, 
-  User as FirebaseUser
-} from "firebase/auth";
+import { signInWithPopup, signOut, onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
-import { useFinancialData } from "./FinancialDataContext";
+import { useAuth as useFirebaseAuth, useFirestore } from "@/firebase";
 import { googleProvider } from "@/lib/firebase";
 
 interface UserData {
@@ -30,59 +25,63 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const financialContext = useFinancialData();
+  const auth = useFirebaseAuth();
+  const firestore = useFirestore();
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // This effect runs when financialContext is ready
   useEffect(() => {
-    if (financialContext && financialContext.auth) {
-      const unsubscribe = onAuthStateChanged(financialContext.auth, (currentUser) => {
-        setUser(currentUser);
-        if (!currentUser) {
-          setUserData(null);
-          setLoading(false);
-        }
-      });
-      return () => unsubscribe();
-    }
-  }, [financialContext]);
+    if (!auth) return;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setLoading(true);
+      setUser(currentUser);
+      if (!currentUser) {
+        setUserData(null);
+        setLoading(false);
+      }
+    });
+    return () => unsubscribe();
+  }, [auth]);
 
-  // This effect runs when the user object changes
   useEffect(() => {
-    if (user && financialContext && financialContext.db) {
-      const userDocRef = doc(financialContext.db, "users", user.uid);
+    if (user && firestore) {
+      const userDocRef = doc(firestore, "users", user.uid);
       const unsubscribe = onSnapshot(userDocRef, (docSnap) => {
         if (docSnap.exists()) {
           setUserData(docSnap.data() as UserData);
         } else {
-            // If user exists in Auth but not Firestore, create the doc
-            const newUserDoc = {
-                name: user.displayName || "New User",
-                email: user.email,
-                role: "user",
-                createdAt: new Date().toISOString(),
-                lastLogin: new Date().toISOString(),
-            };
-            setDoc(userDocRef, newUserDoc);
+          const newUserDoc = {
+            name: user.displayName || "New User",
+            email: user.email!,
+            role: "user",
+            createdAt: new Date().toISOString(),
+            lastLogin: new Date().toISOString(),
+          };
+          setDoc(userDocRef, newUserDoc);
+          setUserData(newUserDoc as UserData);
         }
+        setLoading(false);
+      }, (error) => {
+        console.error("Error fetching user data:", error);
         setLoading(false);
       });
       return () => unsubscribe();
     } else {
       setLoading(false);
     }
-  }, [user, financialContext]);
+  }, [user, firestore]);
 
   const loginWithGoogle = async () => {
-    if (!financialContext || !financialContext.auth) {
-        console.error("Auth service not available");
-        alert("Authentication service is not ready, please try again in a moment.");
-        return;
+    if (!auth) {
+      console.error("Auth service not available");
+      alert("Authentication service is not ready. Please try again.");
+      return;
     }
     try {
-      await signInWithPopup(financialContext.auth, googleProvider);
+      const userCredential = await signInWithPopup(auth, googleProvider);
+      const userDocRef = doc(firestore, "users", userCredential.user.uid);
+      await setDoc(userDocRef, { lastLogin: new Date().toISOString() }, { merge: true });
     } catch (error) {
       console.error("Login Failed", error);
       alert("Google Sign-In failed. Check console for details.");
@@ -90,8 +89,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    if (financialContext && financialContext.auth) {
-      await signOut(financialContext.auth);
+    if (auth) {
+      await signOut(auth);
     }
   };
   

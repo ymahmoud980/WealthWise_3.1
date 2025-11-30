@@ -3,11 +3,12 @@
 import "./globals.css";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Providers } from "./providers";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, AuthProvider } from "@/contexts/AuthContext";
 import { FinancialDataProvider } from "@/contexts/FinancialDataContext";
 import SignInPage from "./signin/page";
 import { Loader2 } from "lucide-react";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { FirebaseClientProvider } from "@/firebase/client-provider";
+import { FirebaseProvider } from "@/firebase";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
@@ -38,11 +39,15 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} ${mono.variable} font-sans antialiased h-screen overflow-hidden bg-[#020817]`}>
-        <FinancialDataProvider>
-          <AuthProvider>
-            <AppLayout>{children}</AppLayout>
-          </AuthProvider>
-        </FinancialDataProvider>
+        <FirebaseClientProvider>
+            <FirebaseProvider>
+              <AuthProvider>
+                <FinancialDataProvider>
+                  <AppLayout>{children}</AppLayout>
+                </FinancialDataProvider>
+              </AuthProvider>
+            </FirebaseProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );
