@@ -1,36 +1,39 @@
 
 'use client';
 
-import { createContext, useContext } from 'react';
-import { initializeFirebase } from '.';
+import {
+  createContext,
+  useContext,
+  type ReactNode,
+} from 'react';
+import { getAuth, type Auth } from 'firebase/auth';
+import { getFirestore, type Firestore } from 'firebase/firestore';
+import { firebaseApp } from './config';
 
-type FirebaseContextValue = ReturnType<typeof initializeFirebase> | null;
+export type FirebaseContextValue = {
+  auth: Auth;
+  firestore: Firestore;
+};
 
-const FirebaseContext = createContext<FirebaseContextValue>(null);
+const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
-export function FirebaseProvider({ children }: { children: React.ReactNode }) {
-  const value = initializeFirebase();
+export function FirebaseProvider({ children }: { children: ReactNode }) {
+  const auth = getAuth(firebaseApp);
+  const firestore = getFirestore(firebaseApp);
+
+  const value = { auth, firestore };
+
   return (
-    <FirebaseContext.Provider value={value}>{children}</FirebaseContext.Provider>
+    <FirebaseContext.Provider value={value}>
+      {children}
+    </FirebaseContext.Provider>
   );
 }
 
 export function useFirebase() {
   const context = useContext(FirebaseContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error('useFirebase must be used within a FirebaseProvider');
   }
   return context;
-}
-export function useFirebaseApp() {
-  const context = useFirebase();
-  return context?.app;
-}
-export function useFirestore() {
-  const context = useFirebase();
-  return context?.firestore;
-}
-export function useAuth() {
-  const context = useFirebase();
-  return context?.auth;
 }

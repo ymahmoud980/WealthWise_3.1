@@ -7,7 +7,7 @@ import { calculateMetrics } from "@/lib/calculations";
 import { fetchLiveRates, initialRates, MarketRates } from "@/lib/marketPrices";
 import { doc, setDoc, onSnapshot } from "firebase/firestore";
 import { useAuth } from "./AuthContext";
-import { useFirestore } from "@/firebase";
+import { useFirebase } from "@/firebase";
 
 const SAFE_DEFAULT_DATA: FinancialData = {
   assets: {
@@ -33,7 +33,7 @@ const FinancialDataContext = createContext<FinancialDataContextType | undefined>
 
 export function FinancialDataProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
   
   const [data, setData] = useState<FinancialData>(SAFE_DEFAULT_DATA);
   const [currency, setCurrency] = useState("USD");

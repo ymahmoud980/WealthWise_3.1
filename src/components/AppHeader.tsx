@@ -2,7 +2,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Select,
   SelectContent,
@@ -13,7 +12,7 @@ import {
 import { useCurrency } from "@/hooks/use-currency";
 import type { Currency, FinancialData, HistoryEntry } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Upload, Download, Save, LogOut, UserCircle, CalendarClock } from "lucide-react";
+import { Upload, Download, Save, LogOut, UserCircle, CalendarClock, Menu } from "lucide-react";
 import { useFinancialData } from "@/contexts/FinancialDataContext";
 import { useToast } from "@/hooks/use-toast";
 import { useRef } from "react";
@@ -42,7 +41,12 @@ const pageTitles: { [key: string]: string } = {
   "/report": "Financial Report",
 };
 
-export function AppHeader() {
+interface AppHeaderProps {
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (isOpen: boolean) => void;
+}
+
+export function AppHeader({ isSidebarOpen, setIsSidebarOpen }: AppHeaderProps) {
   const pathname = usePathname();
   const { currency, setCurrency } = useCurrency();
   const { data, setData, metrics } = useFinancialData();
@@ -51,7 +55,6 @@ export function AppHeader() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const title = pageTitles[pathname] || "Wealth Navigator";
-  const showHeaderContent = user;
 
   const handleExport = () => {
     const jsonData = JSON.stringify(data, null, 2);
@@ -138,13 +141,19 @@ export function AppHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
-      <div className="md:hidden">
-        {showHeaderContent && <SidebarTrigger />}
-      </div>
+    <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-10 w-10"
+        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+      >
+        <Menu />
+      </Button>
+
       <h1 className="text-xl font-semibold md:text-2xl">{title}</h1>
 
-      {showHeaderContent && user && (
+      {user && (
         <div className="ml-auto flex items-center gap-2">
           <input
             type="file"

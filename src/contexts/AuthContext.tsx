@@ -4,7 +4,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { signInWithPopup, signOut, onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
-import { useAuth as useFirebaseAuth, useFirestore } from "@/firebase";
+import { useFirebase } from "@/firebase";
 import { googleProvider } from "@/firebase/config";
 
 interface UserData {
@@ -25,14 +25,12 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const auth = useFirebaseAuth();
-  const firestore = useFirestore();
+  const { auth, firestore } = useFirebase();
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setLoading(true);
       setUser(currentUser);
@@ -73,11 +71,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, firestore]);
 
   const loginWithGoogle = async () => {
-    if (!auth) {
-      console.error("Auth service not available");
-      alert("Authentication service is not ready. Please try again.");
-      return;
-    }
     try {
       const userCredential = await signInWithPopup(auth, googleProvider);
       const userDocRef = doc(firestore, "users", userCredential.user.uid);

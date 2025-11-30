@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -11,7 +12,7 @@ import { Menu } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const sidebarVariants = cva(
-  "fixed z-20 h-full transition-all duration-300 ease-in-out",
+  "fixed z-50 h-full transition-all duration-300 ease-in-out",
   {
     variants: {
       variant: {
@@ -55,8 +56,9 @@ export function SidebarProvider({
       setVariant("drawer")
     } else {
       setVariant(initialVariant)
+      setIsOpened(true)
     }
-  }, [isMobile, initialVariant, setVariant])
+  }, [isMobile, initialVariant, setVariant, setIsOpened])
 
   React.useEffect(() => {
     setCollapsible(initialCollapsible)
@@ -71,13 +73,14 @@ export function SidebarProvider({
     }),
     [isOpened, setIsOpened, variant, collapsible]
   )
-
+    
   return (
     <div
       data-testid="sidebar-provider"
       data-variant={variant}
       data-collapsible={collapsible}
       data-state={isOpened ? "opened" : "closed"}
+      className={cn(isOpened ? 'sidebar-opened' : '')}
     >
       {variant === "drawer" ? (
         <Sheet open={isOpened} onOpenChange={setIsOpened}>
@@ -124,7 +127,7 @@ const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
         data-variant={variant}
         data-collapsible={collapsible}
         data-state={isOpened ? "opened" : "closed"}
-        className={cn(sidebarVariants({ variant }), className)}
+        className={cn(sidebarVariants({ variant }), className, 'border-r bg-background')}
         {...props}
       />
     )
